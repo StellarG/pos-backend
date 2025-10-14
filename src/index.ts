@@ -1,5 +1,6 @@
 import { Elysia } from 'elysia'
 import { cors } from '@elysiajs/cors'
+import { staticPlugin } from '@elysiajs/static'
 import { errorPlugin } from '@/plugins/error'
 import { swaggerPlugin } from '@/plugins/swagger'
 import { authModule } from '@/modules/auth'
@@ -14,6 +15,10 @@ const app = new Elysia()
       'http://localhost:5174'
     ],
     credentials: true
+  }))
+  .use(staticPlugin({
+    assets: 'uploads',
+    prefix: '/uploads'
   }))
   .use(swaggerPlugin)
   .use(errorPlugin)

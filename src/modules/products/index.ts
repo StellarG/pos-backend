@@ -256,3 +256,90 @@ export const productsModule = new Elysia({ prefix: '/api/products' })
       }
     }
   )
+  .post(
+    '/:id/image',
+    async ({ params, body, set }) => {
+      try {
+        const productId = parseInt(params.id)
+        
+        if (isNaN(productId)) {
+          set.status = 400
+          return {
+            success: false,
+            message: 'Invalid product ID'
+          }
+        }
+
+        // @ts-ignore - Elysia handles multipart/form-data automatically
+        const file = body.image
+        
+        if (!file) {
+          set.status = 400
+          return {
+            success: false,
+            message: 'No image file provided'
+          }
+        }
+
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+        if (!allowedTypes.includes(file.type)) {
+          set.status = 400
+          return {
+            success: false,
+            message: 'Invalid file type. Only JPEG, PNG, and WebP are allowed'
+          }
+        }
+
+        // Validate file size (max 5MB)
+        const maxSize = 5 * 1024 * 1024
+        if (file.size > maxSize) {
+          set.status = 400
+          return {
+            success: false,
+            message: 'File size too large. Maximum size is 5MB'
+          }
+        }
+
+        const imageUrl = await ProductService.uploadImage(productId, file)
+
+        return {
+          success: true,
+          data: { imageUrl },
+          message: 'Image uploaded successfully'
+        }
+      } catch (error) {
+        set.status = 500
+        return {
+          success: false,
+          message: 'Failed to upload image',
+          error: error instanceof Error ? error.message : 'Unknown error'
+        }
+      }
+    },
+    {
+      detail: {
+        summary: 'Upload Product Image',
+        description: 'Upload an image for a product (Admin only)',
+        tags: ['Products'],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                properties: {
+                  image: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Product image file (JPEG, PNG, WebP, max 5MB)'
+                  }
+                },
+                required: ['image']
+              }
+            }
+          }
+        }
+      }
+    }
+  )

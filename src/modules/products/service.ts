@@ -39,16 +39,7 @@ export abstract class ProductService {
       orderBy: { createdAt: 'desc' }
     })
 
-    return products.map((product: {
-      id: number
-      name: string
-      price: number
-      stock: number
-      category: string
-      imageUrl: string | null
-      createdAt: Date
-      updatedAt: Date
-    }) => ({
+    return products.map((product) => ({
       id: product.id,
       name: product.name,
       price: Number(product.price),
@@ -149,10 +140,75 @@ export abstract class ProductService {
       return false
     }
 
+    // Delete image file if exists
+    if (existingProduct.imageUrl) {
+      try {
+        const fs = await import('fs')
+        const path = await import('path')
+        const imagePath = path.join(process.cwd(), existingProduct.imageUrl.replace(/^\//, ''))
+        if (fs.existsSync(imagePath)) {
+          fs.unlinkSync(imagePath)
+        }
+      } catch (error) {
+        console.error('Failed to delete image file:', error)
+      }
+    }
+
     await prisma.product.delete({
       where: { id }
     })
 
     return true
+  }
+
+  static async uploadImage(productId: number, file: any): Promise<string> {
+    // Check if product exists
+    const product = await prisma.product.findUnique({
+      where: { id: productId }
+    })
+
+    if (!product) {
+      throw new Error('Product not found')
+    }
+
+    const fs = await import('fs')
+    const path = await import('path')
+    const crypto = await import('crypto')
+
+    // Generate unique filename
+    const fileExtension = file.name.split('.').pop()
+    const uniqueName = `${crypto.randomBytes(16).toString('hex')}.${fileExtension}`
+    const uploadDir = path.join(process.cwd(), 'uploads', 'products')
+    const filePath = path.join(uploadDir, uniqueName)
+
+    // Ensure uploads directory exists
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true })
+    }
+
+    // Delete old image if exists
+    if (product.imageUrl) {
+      try {
+        const oldImagePath = path.join(process.cwd(), product.imageUrl.replace(/^\//, ''))
+        if (fs.existsSync(oldImagePath)) {
+          fs.unlinkSync(oldImagePath)
+        }
+      } catch (error) {
+        console.error('Failed to delete old image:', error)
+      }
+    }
+
+    // Write file to disk
+    const buffer = await file.arrayBuffer()
+    fs.writeFileSync(filePath, Buffer.from(buffer))
+
+    // Update product with new image URL
+    const imageUrl = `/uploads/products/${uniqueName}`
+    await prisma.product.update({
+      where: { id: productId },
+      data: { imageUrl }
+    })
+
+    return imageUrl
   }
 }

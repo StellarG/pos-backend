@@ -12,7 +12,7 @@ export const usersModule = new Elysia({ prefix: '/api/users' })
     async () => {
       const users = await UserService.findAll()
       return {
-        success: true,
+        success: true as const,
         data: users
       }
     },
@@ -25,7 +25,7 @@ export const usersModule = new Elysia({ prefix: '/api/users' })
       error({ error, set }) {
         set.status = 500
         return {
-          success: false,
+          success: false as const,
           message: 'Failed to fetch users',
           error: 'message' in error ? (error as Error).message : String(error)
         }
@@ -38,7 +38,7 @@ export const usersModule = new Elysia({ prefix: '/api/users' })
       try {
         const user = await UserService.create(body)
         return {
-          success: true,
+          success: true as const,
           data: user,
           message: 'User created successfully'
         }
@@ -46,7 +46,7 @@ export const usersModule = new Elysia({ prefix: '/api/users' })
         if (error instanceof Error && error.message.includes('already exists')) {
           set.status = 400
           return {
-            success: false,
+            success: false as const,
             message: error.message
           }
         }
@@ -64,7 +64,7 @@ export const usersModule = new Elysia({ prefix: '/api/users' })
       error({ error, set }) {
         set.status = 500
         return {
-          success: false,
+          success: false as const,
           message: 'Failed to create user',
           error: 'message' in error ? (error as Error).message : String(error)
         }

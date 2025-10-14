@@ -6,6 +6,8 @@ export interface JWTPayload {
   userId: number
   username: string
   role: 'ADMIN' | 'CASHIER'
+  iat: number  // Issued at timestamp (in seconds)
+  exp: number  // Expiration timestamp (in seconds)
 }
 
 export interface AuthUser {

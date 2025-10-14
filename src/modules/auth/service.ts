@@ -54,10 +54,15 @@ export abstract class AuthService {
   }
 
   static createJWTPayload(user: AuthUser): JWTPayload {
+    const now = Math.floor(Date.now() / 1000) // Current time in seconds
+    const expiresIn = 24 * 60 * 60 // 24 hours in seconds
+
     return {
       userId: user.id,
       username: user.username,
-      role: user.role
+      role: user.role,
+      iat: now, // Issued at
+      exp: now + expiresIn // Expires in 24 hours
     }
   }
 }
