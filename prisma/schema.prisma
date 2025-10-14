@@ -15,6 +15,13 @@ enum Role {
   CASHIER
 }
 
+enum PaymentType {
+  CASH
+  CARD
+  DIGITAL_WALLET
+  QRCODE
+}
+
 model User {
   id           Int           @id @default(autoincrement())
   username     String        @unique
@@ -44,6 +51,10 @@ model Product {
 model Transaction {
   id          Int               @id @default(autoincrement())
   totalAmount Decimal           @db.Decimal(10, 2)
+  subtotal    Decimal           @default(0) @db.Decimal(10, 2)
+  taxAmount   Decimal           @default(0) @db.Decimal(10, 2)
+  taxRate     Decimal           @default(0.11) @db.Decimal(5, 4) // Default 11% (PPN Indonesia)
+  paymentType PaymentType       @default(CASH)
   createdAt   DateTime          @default(now())
   userId      Int
   user        User              @relation(fields: [userId], references: [id])

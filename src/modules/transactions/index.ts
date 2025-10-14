@@ -1,25 +1,29 @@
 import { Elysia } from 'elysia'
-import { authPlugin } from '@/plugins/auth'
+import { jwtPlugin } from '@/plugins/jwt'
 import { TransactionService } from './service'
 import { TransactionSchema, TransactionQuerySchema } from './model'
 import { SuccessResponseSchema, ErrorResponseSchema } from '@/types/schemas'
+import { prisma } from '@/utils/database'
 
 export const transactionsModule = new Elysia({ prefix: '/api/transactions' })
-  .use(authPlugin)
+  .use(jwtPlugin)
   .post(
     '/',
     async ({ body, set, jwt, headers }) => {
       try {
-        const token = headers.authorization?.replace('Bearer ', '')
-        if (!token) {
+        // Manual authentication for now
+        const authorization = headers.authorization
+        if (!authorization || !authorization.startsWith('Bearer ')) {
           set.status = 401
           return {
             success: false,
-            message: 'Unauthorized'
+            message: 'Authentication required'
           }
         }
-        
+
+        const token = authorization.slice(7)
         const payload = await jwt.verify(token)
+        
         if (!payload) {
           set.status = 401
           return {
@@ -27,16 +31,32 @@ export const transactionsModule = new Elysia({ prefix: '/api/transactions' })
             message: 'Invalid token'
           }
         }
-        
-        const userId = payload.sub
+
+        // Extract userId from payload
+        const userId = (payload as any).userId
         if (!userId) {
           set.status = 401
           return {
             success: false,
-            message: 'Unauthorized'
+            message: 'Invalid token structure'
           }
         }
-        const transaction = await TransactionService.create(body, parseInt(userId))
+
+        // Verify user exists
+        const user = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true, username: true, role: true }
+        })
+
+        if (!user) {
+          set.status = 401
+          return {
+            success: false,
+            message: 'User not found'
+          }
+        }
+
+        const transaction = await TransactionService.create(body, user.id)
         return {
           success: true,
           data: transaction,

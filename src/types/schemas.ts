@@ -75,6 +75,15 @@ export const TransactionSchema = Type.Object({
 export const TransactionResponseSchema = Type.Object({
   id: Type.Number(),
   totalAmount: Type.Number(),
+  subtotal: Type.Number(),
+  taxAmount: Type.Number(),
+  taxRate: Type.Number(),
+  paymentType: Type.Union([
+    Type.Literal('CASH'),
+    Type.Literal('CARD'),
+    Type.Literal('DIGITAL_WALLET'),
+    Type.Literal('QRCODE')
+  ]),
   createdAt: Type.String(),
   userId: Type.Number(),
   user: Type.Object({

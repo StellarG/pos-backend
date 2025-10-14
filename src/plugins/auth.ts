@@ -52,13 +52,15 @@ export const authPlugin = new Elysia({ name: 'auth' })
         throw new Error('User not found')
       }
 
-      return {
+      const userContext = {
         user: {
           id: user.id,
           username: user.username,
           role: user.role as 'ADMIN' | 'CASHIER'
         }
       }
+      
+      return userContext
     } catch (error) {
       set.status = 401
       throw new Error('Invalid token')
@@ -66,8 +68,11 @@ export const authPlugin = new Elysia({ name: 'auth' })
   })
 
 export const adminOnlyPlugin = new Elysia({ name: 'admin-only' })
-  .derive(({ user, set }) => {
-    if (user.role !== 'ADMIN') {
+  .derive((context) => {
+    const user = (context as any).user
+    const { set } = context
+    
+    if (!user || user.role !== 'ADMIN') {
       set.status = 403
       throw new Error('Admin access required')
     }

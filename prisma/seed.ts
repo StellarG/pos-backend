@@ -50,7 +50,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Coca Cola 330ml',
-        price: 2.50,
+        price: 5000,
         stock: 100,
         category: 'Beverages',
         imageUrl: 'https://example.com/coca-cola.jpg'
@@ -59,7 +59,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Pepsi 330ml',
-        price: 2.25,
+        price: 4500,
         stock: 80,
         category: 'Beverages',
         imageUrl: 'https://example.com/pepsi.jpg'
@@ -68,7 +68,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Sprite 330ml',
-        price: 2.50,
+        price: 5000,
         stock: 75,
         category: 'Beverages',
         imageUrl: 'https://example.com/sprite.jpg'
@@ -77,7 +77,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Orange Juice 500ml',
-        price: 3.75,
+        price: 8000,
         stock: 50,
         category: 'Beverages',
         imageUrl: 'https://example.com/orange-juice.jpg'
@@ -86,7 +86,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Bottled Water 500ml',
-        price: 1.25,
+        price: 3000,
         stock: 200,
         category: 'Beverages',
         imageUrl: 'https://example.com/water.jpg'
@@ -97,7 +97,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Potato Chips Original',
-        price: 1.99,
+        price: 8000,
         stock: 60,
         category: 'Snacks',
         imageUrl: 'https://example.com/chips-original.jpg'
@@ -106,7 +106,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Potato Chips BBQ',
-        price: 1.99,
+        price: 8000,
         stock: 45,
         category: 'Snacks',
         imageUrl: 'https://example.com/chips-bbq.jpg'
@@ -115,7 +115,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Chocolate Bar',
-        price: 2.75,
+        price: 7500,
         stock: 90,
         category: 'Snacks',
         imageUrl: 'https://example.com/chocolate-bar.jpg'
@@ -220,7 +220,7 @@ async function main() {
     prisma.product.create({
       data: {
         name: 'Phone Charger Cable',
-        price: 12.99,
+        price: 25000,
         stock: 15,
         category: 'Electronics',
         imageUrl: 'https://example.com/phone-charger.jpg'
